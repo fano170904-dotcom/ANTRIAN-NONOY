@@ -1,396 +1,145 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ANTRIAN NONOY</title>
-  <style>
-    :root{font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff}
-    *{box-sizing:border-box}
-    body{margin:0;background:#fff;color:#111}
-    .wrap{max-width:760px;margin:0 auto;padding:16px}
-    h1{font-size:27px;line-height:1.1;font-weight:900;text-align:center;margin:4px 0 14px;letter-spacing:.5px}
-    .donate{display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px;margin:10px 0 18px}
-    .donate:before,.donate:after{content:"";height:2px;background:#111;flex:1}
-    .duration-title{text-align:center;font-size:13px;font-weight:900;letter-spacing:1.3px;margin:10px 0 3px}
-    .timer{text-align:center;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-bottom:16px}
-    .queue{display:flex;flex-direction:column;gap:9px}
-    .player{border:2px solid #111;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:9px;min-width:0}
-    .player-main{flex:1;min-width:0}
-    .player-name{font-size:17px;font-weight:900;overflow-wrap:anywhere}
-    .meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-    .pill{display:inline-block;border:1.5px solid #111;border-radius:5px;padding:3px 7px;font-size:10px;font-weight:900;line-height:1.2}
-    .pill.dark{background:#111;color:#fff}
-    .live{background:#111;color:#fff;border-radius:5px;padding:7px 9px;font-size:11px;font-weight:900;white-space:nowrap}
-    .empty{text-align:center;border:2px dashed #999;padding:18px;border-radius:10px;font-weight:700;color:#555}
-    .panel{border:1px solid #bbb;border-radius:12px;padding:14px;margin:16px 0}
-    .panel h2{font-size:18px;margin:0 0 12px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-    input,select,button{font:inherit}
-    input,select{width:100%;padding:10px;border:1px solid #888;border-radius:7px;background:#fff;color:#111;min-width:0}
-    button{border:0;border-radius:7px;padding:10px 12px;background:#111;color:#fff;font-weight:800;cursor:pointer}
-    button.secondary{background:#e8e8e8;color:#111}
-    button.danger{background:#a31313}
-    button:disabled{opacity:.45;cursor:not-allowed}
-    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .row-item{display:flex;align-items:center;gap:8px;border:1px solid #bbb;border-radius:8px;padding:9px;margin-top:8px}
-    .row-item .details{flex:1;min-width:0;overflow-wrap:anywhere}
-    .small{font-size:12px;color:#555;margin-top:4px}
-    .hidden{display:none!important}
-    .status{font-size:12px;color:#555;margin-top:8px;overflow-wrap:anywhere}
-    .admin-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-    @media(max-width:480px){.wrap{padding:11px}.grid{grid-template-columns:1fr}.player-name{font-size:15px}.timer{font-size:27px}}
-    body.overlay .wrap{max-width:none;padding:8px}
-    body.overlay h1{font-size:22px;margin-bottom:10px}
-    body.overlay .timer{font-size:25px;margin-bottom:10px}
-    body.overlay .player{padding:8px 9px}
-    body.overlay .player-name{font-size:15px}
-    body.overlay .panel{display:none!important}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timer LIVE Only</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{background:#fff;color:#111}
+.timer-only{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;width:100%;background:transparent}
+#heading{color:#fff;font-size:19px;line-height:1.1;font-weight:900;letter-spacing:.4px;white-space:nowrap;margin:0 0 13px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+#timer{color:#fff;font-size:clamp(48px,8vw,82px);line-height:1;font-weight:900;letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+body.overlay{background:transparent!important;overflow:hidden}
+body.overlay .timer-only{min-height:0;height:auto;width:max-content;padding:4px;background:transparent}
+body.overlay #heading{font-size:19px;margin-bottom:13px}
+body.overlay #timer{font-size:72px}
+body.overlay .admin{display:none!important}
+.admin{max-width:520px;margin:24px auto;padding:18px;border:1px solid #ccc;border-radius:12px;background:#fff}
+h1{font-size:21px;margin:0 0 8px}
+p{font-size:13px;color:#555;line-height:1.45}
+input,button{font:inherit;width:100%;padding:11px;border-radius:7px;margin-top:9px}
+input{border:1px solid #aaa}
+button{border:0;background:#111;color:#fff;font-weight:800;cursor:pointer}
+button.end{background:#a31313}
+#status{font-size:12px;color:#444;margin-top:10px;overflow-wrap:anywhere}
+.preview{display:flex;flex-direction:column;align-items:center;padding:18px;text-align:center;margin:14px 0;background:transparent}
+#previewHeading{color:#fff;font-size:16px;font-weight:900;letter-spacing:.4px;margin:0 0 10px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+#previewTimer{color:#fff;font-size:42px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <h1>ANTRIAN NONOY</h1>
-    <div class="donate"><span>DONATE DI BIO</span></div>
-    <div class="duration-title">LIVE DURATION</div>
-    <div id="timer" class="timer">00:00:00</div>
-    <section id="queue" class="queue"><div class="empty">Memuat antrean...</div></section>
+<div class="timer-only"><div id="heading">NONOY LIVE STREAM TIME</div><div id="timer">00:00:00</div></div>
 
-    <section id="loginPanel" class="panel">
-      <h2>Login Admin</h2>
-      <div class="grid">
-        <input id="email" type="email" placeholder="Email admin" autocomplete="username">
-        <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-      </div>
-      <div class="actions"><button id="loginBtn">LOGIN</button></div>
-      <div id="loginStatus" class="status"></div>
-    </section>
+<section class="admin" id="admin">
+<h1>Panel Admin Timer</h1>
+<p>Login untuk mengontrol timer. Halaman overlay hanya menampilkan angka dengan latar transparan.</p>
+<input id="email" type="email" placeholder="Email admin" autocomplete="username">
+<input id="password" type="password" placeholder="Password admin" autocomplete="current-password">
+<button id="login">LOGIN</button>
+<div id="controls" hidden>
+<div class="preview"><div id="previewHeading">NONOY LIVE STREAM TIME</div><div id="previewTimer">00:00:00</div></div>
+<button id="start">START LIVE</button>
+<button id="end" class="end">END LIVE / RESET KE NOL</button>
+<button id="logout" style="background:#666">LOGOUT</button>
+</div>
+<div id="status"></div>
+</section>
 
-    <section id="adminPanel" class="panel hidden">
-      <div class="admin-head">
-        <h2>Panel Admin</h2>
-        <button id="logoutBtn" class="secondary">LOGOUT</button>
-      </div>
-      <div class="actions">
-        <button id="startBtn">START LIVE</button>
-        <button id="endBtn" class="danger">END LIVE / RESET</button>
-      </div>
-      <div id="adminTimer" class="small">Durasi: 00:00:00</div>
-      <hr style="border:0;border-top:1px solid #ddd;margin:14px 0">
-      <h2 id="formTitle">Tambah Pemain</h2>
-      <div class="grid">
-        <input id="name" placeholder="Nama pemain">
-        <input id="playerId" placeholder="ID pemain (angka)" inputmode="numeric">
-        <select id="mode">
-          <option value="1 VS 1">1 VS 1</option>
-          <option value="2 VS 2">2 VS 2</option>
-        </select>
-        <select id="category">
-          <option value="SKIP ALL">SKIP ALL</option>
-          <option value="VIP">VIP</option>
-          <option value="REGULER">REGULER</option>
-        </select>
-        <select id="extra">
-          <option value="">Tanpa tambahan</option>
-          <option value="HAVEFUN">HAVEFUN</option>
-          <option value="OPTES">OPTES</option>
-        </select>
-        <input id="order" type="number" min="1" placeholder="Urutan">
-      </div>
-      <div class="actions">
-        <button id="saveBtn">TAMBAH PEMAIN</button>
-        <button id="cancelEditBtn" class="secondary hidden">BATAL EDIT</button>
-      </div>
-      <div id="adminQueue"></div>
-      <div id="adminStatus" class="status"></div>
-    </section>
-  </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyDN3S--T-IuPEE5VLqMkfB7sdX9RbSDqPM",
+ authDomain:"antrian-nonoy-terbaru.firebaseapp.com",
+ databaseURL:"https://antrian-nonoy-terbaru-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"antrian-nonoy-terbaru",
+ storageBucket:"antrian-nonoy-terbaru.firebasestorage.app",
+ messagingSenderId:"739994358918",
+ appId:"1:739994358918:web:cba47eea896a255f282d07",
+ measurementId:"G-SMLL4MLVR6"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+const timerRef=db.ref("timerOnly");
+const $=id=>document.getElementById(id);
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script>
-    // Konfigurasi Firebase project ANTRIAN NONOY
-    const firebaseConfig = {
-      apiKey: "AIzaSyDN3S--T-IuPEE5VLqMkfB7sdX9RbSDqPM",
-      authDomain: "antrian-nonoy-terbaru.firebaseapp.com",
-      databaseURL: "https://antrian-nonoy-terbaru-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "antrian-nonoy-terbaru",
-      storageBucket: "antrian-nonoy-terbaru.firebasestorage.app",
-      messagingSenderId: "739994358918",
-      appId: "1:739994358918:web:cba47eea896a255f282d07",
-      measurementId: "G-SMLL4MLVR6"
-    };
+if(new URLSearchParams(location.search).get("overlay")==="1"){
+ document.body.classList.add("overlay");
+}
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
-    const $ = id => document.getElementById(id);
+let state={running:false,startAt:null};
 
-    let queueData = {};
-    let liveState = { running:false, startAt:null, resetAt:0 };
-    let editKey = null;
-    let timerLoop = null;
+function formatTime(ms){
+ const total=Math.max(0,Math.floor(ms/1000));
+ const h=Math.floor(total/3600);
+ const m=Math.floor((total%3600)/60);
+ const s=total%60;
+ return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function renderTimer(){
+ const running=state.running===true && Number(state.startAt)>0;
+ const value=running?formatTime(Date.now()-Number(state.startAt)):"00:00:00";
+ $("timer").textContent=value;
+ $("previewTimer").textContent=value;
+}
 
-    const isOverlay = new URLSearchParams(location.search).get("overlay") === "1";
-    if (isOverlay) document.body.classList.add("overlay");
+// Semua perangkat membaca nilai timer yang sama dari Firebase.
+timerRef.on("value",snapshot=>{
+ const data=snapshot.val();
+ state=data && data.running===true && Number(data.startAt)>0
+  ? {running:true,startAt:Number(data.startAt)}
+  : {running:false,startAt:null};
+ renderTimer();
+},error=>{
+ $("status").textContent="Tidak bisa membaca timer: "+error.message;
+});
 
-    function formatTime(ms) {
-      const total = Math.max(0, Math.floor(ms / 1000));
-      const h = Math.floor(total / 3600);
-      const m = Math.floor((total % 3600) / 60);
-      const s = total % 60;
-      return [h,m,s].map(v => String(v).padStart(2,"0")).join(":");
-    }
+$("login").addEventListener("click",async()=>{
+ $("status").textContent="";
+ try{
+  await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+ }catch(error){
+  $("status").textContent="Login gagal: "+error.message;
+ }
+});
 
-    function currentDuration() {
-      if (!liveState || liveState.running !== true || !Number(liveState.startAt)) return 0;
-      return Math.max(0, Date.now() - Number(liveState.startAt));
-    }
+auth.onAuthStateChanged(user=>{
+ $("controls").hidden=!user;
+ $("login").hidden=!!user;
+ $("email").hidden=!!user;
+ $("password").hidden=!!user;
+ if(user) $("status").textContent="Admin berhasil login.";
+});
 
-    function paintTimer() {
-      const value = formatTime(currentDuration());
-      $("timer").textContent = value;
-      $("adminTimer").textContent = "Durasi: " + value;
-    }
+$("start").addEventListener("click",async()=>{
+ try{
+  // Waktu mulai baru dibuat setiap kali START ditekan.
+  await timerRef.set({running:true,startAt:Date.now()});
+  $("status").textContent="Timer berjalan.";
+ }catch(error){
+  $("status").textContent="START gagal: "+error.message;
+ }
+});
 
-    function safe(value) {
-      return String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-      }[ch]));
-    }
+$("end").addEventListener("click",async()=>{
+ try{
+  // Status berhenti ditulis ke Firebase; semua overlay langsung menerima angka nol.
+  state={running:false,startAt:null};
+  renderTimer();
+  await timerRef.set({running:false,startAt:0,resetAt:Date.now()});
+  $("status").textContent="Timer berhasil di-reset ke 00:00:00.";
+ }catch(error){
+  $("status").textContent="RESET gagal: "+error.message;
+ }
+});
 
-    function orderedEntries() {
-      return Object.entries(queueData).sort((a,b) => {
-        const ao = Number(a[1]?.order ?? 999999);
-        const bo = Number(b[1]?.order ?? 999999);
-        return ao - bo || Number(a[1]?.createdAt ?? 0) - Number(b[1]?.createdAt ?? 0);
-      });
-    }
-
-    function renderOverlay() {
-      const entries = orderedEntries();
-      const host = $("queue");
-      if (!entries.length) {
-        host.innerHTML = '<div class="empty">Belum ada antrean</div>';
-        return;
-      }
-      host.innerHTML = entries.map(([key,p]) => `
-        <article class="player">
-          <div class="player-main">
-            <div class="player-name">${safe(p.name || "Tanpa nama")}</div>
-            <div class="meta">
-              <span class="pill dark">${safe(p.category || "REGULER")}</span>
-              ${p.extra ? `<span class="pill">${safe(p.extra)}</span>` : ""}
-              <span class="pill dark">ID ${safe(p.playerId || "-")}</span>
-              <span class="pill dark">${safe(p.mode || "1 VS 1")}</span>
-            </div>
-          </div>
-          ${p.isLive ? '<span class="live">LIVE</span>' : ""}
-        </article>
-      `).join("");
-    }
-
-    function renderAdmin() {
-      const host = $("adminQueue");
-      host.innerHTML = orderedEntries().map(([key,p],index) => `
-        <div class="row-item">
-          <div class="details">
-            <strong>${index+1}. ${safe(p.name || "Tanpa nama")}</strong>
-            <div class="small">ID ${safe(p.playerId || "-")} · ${safe(p.mode || "-")} · ${safe(p.category || "-")}${p.extra ? " · "+safe(p.extra) : ""}${p.isLive ? " · LIVE" : ""}</div>
-          </div>
-          <button class="secondary" data-action="up" data-key="${safe(key)}" title="Naik">↑</button>
-          <button class="secondary" data-action="down" data-key="${safe(key)}" title="Turun">↓</button>
-          <button class="secondary" data-action="live" data-key="${safe(key)}">${p.isLive ? "OFF" : "LIVE"}</button>
-          <button class="secondary" data-action="edit" data-key="${safe(key)}">EDIT</button>
-          <button class="danger" data-action="delete" data-key="${safe(key)}">HAPUS</button>
-        </div>
-      `).join("");
-    }
-
-    function setStatus(message, target="adminStatus") {
-      $(target).textContent = message || "";
-    }
-
-    function resetForm() {
-      editKey = null;
-      $("name").value = "";
-      $("playerId").value = "";
-      $("mode").value = "1 VS 1";
-      $("category").value = "SKIP ALL";
-      $("extra").value = "";
-      $("order").value = String(orderedEntries().length + 1);
-      $("formTitle").textContent = "Tambah Pemain";
-      $("saveBtn").textContent = "TAMBAH PEMAIN";
-      $("cancelEditBtn").classList.add("hidden");
-    }
-
-    async function savePlayer() {
-      const name = $("name").value.trim();
-      const playerId = $("playerId").value.trim();
-      if (!name || !playerId) {
-        setStatus("Isi nama dan ID pemain dulu.");
-        return;
-      }
-      if (!/^\d+$/.test(playerId)) {
-        setStatus("ID pemain harus berupa angka saja.");
-        return;
-      }
-      const data = {
-        name,
-        playerId,
-        mode: $("mode").value,
-        category: $("category").value,
-        extra: $("extra").value,
-        order: Math.max(1, Number($("order").value) || orderedEntries().length + 1),
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      };
-      try {
-        if (editKey) {
-          await db.ref("queue/" + editKey).update(data);
-          setStatus("Data pemain berhasil diperbarui.");
-        } else {
-          data.createdAt = firebase.database.ServerValue.TIMESTAMP;
-          data.isLive = false;
-          await db.ref("queue").push(data);
-          setStatus("Pemain berhasil ditambahkan.");
-        }
-        resetForm();
-      } catch (e) {
-        setStatus("Gagal menyimpan: " + e.message);
-      }
-    }
-
-    async function movePlayer(key, direction) {
-      const entries = orderedEntries();
-      const index = entries.findIndex(item => item[0] === key);
-      const other = index + direction;
-      if (index < 0 || other < 0 || other >= entries.length) return;
-      const updates = {};
-      updates["queue/" + entries[index][0] + "/order"] = other + 1;
-      updates["queue/" + entries[other][0] + "/order"] = index + 1;
-      try { await db.ref().update(updates); }
-      catch(e) { setStatus("Gagal mengubah urutan: " + e.message); }
-    }
-
-    $("adminQueue").addEventListener("click", async event => {
-      const btn = event.target.closest("button[data-action]");
-      if (!btn) return;
-      const key = btn.dataset.key;
-      const action = btn.dataset.action;
-      const player = queueData[key];
-      if (!player) return;
-
-      try {
-        if (action === "up") return movePlayer(key, -1);
-        if (action === "down") return movePlayer(key, 1);
-        if (action === "live") {
-          const updates = {};
-          Object.keys(queueData).forEach(k => updates["queue/"+k+"/isLive"] = (k === key ? !player.isLive : false));
-          await db.ref().update(updates);
-        }
-        if (action === "delete") {
-          if (confirm("Hapus pemain " + player.name + "?")) await db.ref("queue/"+key).remove();
-        }
-        if (action === "edit") {
-          editKey = key;
-          $("name").value = player.name || "";
-          $("playerId").value = player.playerId || "";
-          $("mode").value = player.mode || "1 VS 1";
-          $("category").value = player.category || "REGULER";
-          $("extra").value = player.extra || "";
-          $("order").value = player.order || 1;
-          $("formTitle").textContent = "Edit Pemain";
-          $("saveBtn").textContent = "SIMPAN PERUBAHAN";
-          $("cancelEditBtn").classList.remove("hidden");
-          window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-        }
-      } catch(e) {
-        setStatus("Aksi gagal: " + e.message);
-      }
-    });
-
-    $("saveBtn").addEventListener("click", savePlayer);
-    $("cancelEditBtn").addEventListener("click", resetForm);
-
-    $("loginBtn").addEventListener("click", async () => {
-      setStatus("", "loginStatus");
-      try {
-        await auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value);
-      } catch(e) {
-        setStatus("Login gagal: " + e.message, "loginStatus");
-      }
-    });
-
-    $("logoutBtn").addEventListener("click", () => auth.signOut());
-    $("password").addEventListener("keydown", e => { if(e.key === "Enter") $("loginBtn").click(); });
-
-    // START: satu penulisan atomik ke node liveState.
-    $("startBtn").addEventListener("click", async () => {
-      try {
-        const now = Date.now();
-        await db.ref("liveState").set({
-          running: true,
-          startAt: now,
-          resetAt: 0
-        });
-      } catch(e) {
-        alert("Gagal memulai LIVE: " + e.message);
-      }
-    });
-
-    // END/RESET: tulis status berhenti dan startAt null.
-    // Listener akan menerima state baru; tampilan lokal juga langsung dipaksa nol.
-    $("endBtn").addEventListener("click", async () => {
-      try {
-        liveState = { running:false, startAt:null, resetAt:Date.now() };
-        paintTimer();
-        await db.ref("liveState").set({
-          running: false,
-          startAt: null,
-          resetAt: Date.now()
-        });
-        paintTimer();
-
-        const updates = {};
-        Object.keys(queueData).forEach(key => {
-          updates["queue/" + key + "/isLive"] = false;
-        });
-        if (Object.keys(updates).length) await db.ref().update(updates);
-        setStatus("LIVE berakhir. Timer sudah direset ke 00:00:00.");
-      } catch(e) {
-        alert("Gagal reset timer: " + e.message);
-        setStatus("Gagal reset timer: " + e.message);
-      }
-    });
-
-    // Realtime listeners
-    db.ref("queue").on("value", snapshot => {
-      queueData = snapshot.val() || {};
-      renderOverlay();
-      if (auth.currentUser) renderAdmin();
-      if ($("order") && !editKey) $("order").value = String(orderedEntries().length + 1);
-    });
-
-    db.ref("liveState").on("value", snapshot => {
-      const value = snapshot.val();
-      liveState = value && value.running === true && Number(value.startAt)
-        ? value
-        : { running:false, startAt:null, resetAt:value?.resetAt || 0 };
-      paintTimer();
-    });
-
-    auth.onAuthStateChanged(user => {
-      $("loginPanel").classList.toggle("hidden", !!user || isOverlay);
-      $("adminPanel").classList.toggle("hidden", !user || isOverlay);
-      if (user) {
-        renderAdmin();
-        resetForm();
-      }
-    });
-
-    if (!timerLoop) timerLoop = setInterval(paintTimer, 1000);
-    paintTimer();
-  </script>
+$("logout").addEventListener("click",()=>auth.signOut());
+setInterval(renderTimer,250);
+renderTimer();
+</script>
 </body>
 </html>
