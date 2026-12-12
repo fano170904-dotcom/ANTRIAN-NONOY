@@ -17,8 +17,17 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
 /* GANTI SEMUA NILAI CONTOH INI DENGAN WEB APP CONFIG DARI FIREBASE */
-const firebaseConfig={apiKey:"ISI_API_KEY",authDomain:"ISI_PROJECT_ID.firebaseapp.com",databaseURL:"ISI_DATABASE_URL",projectId:"ISI_PROJECT_ID",storageBucket:"ISI_PROJECT_ID.appspot.com",messagingSenderId:"ISI_MESSAGING_SENDER_ID",appId:"ISI_APP_ID"};
-const isOverlay=new URLSearchParams(location.search).get("overlay")==="1";
+const firebaseConfig = {
+  apiKey: "AIzaSyDN3S--T-IuPEE5VLqMkfB7sdX9RbSDqPM",
+  authDomain: "antrian-nonoy-terbaru.firebaseapp.com",
+  databaseURL: "https://antrian-nonoy-terbaru-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "antrian-nonoy-terbaru",
+  storageBucket: "antrian-nonoy-terbaru.firebasestorage.app",
+  messagingSenderId: "739994358918",
+  appId: "1:739994358918:web:cba47eea896a255f282d07",
+  measurementId: "G-SMLL4MLVR6"
+};
+  const isOverlay=new URLSearchParams(location.search).get("overlay")==="1";
 document.getElementById("overlay").classList.toggle("hidden",!isOverlay);document.getElementById("admin").classList.toggle("hidden",isOverlay);
 const ready=firebaseConfig.apiKey!=="ISI_API_KEY"&&firebaseConfig.databaseURL!=="ISI_DATABASE_URL";
 let auth,db,queueData={},liveState={startAt:null,endAt:null},timerLoop;
