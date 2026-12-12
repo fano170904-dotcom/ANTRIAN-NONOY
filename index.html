@@ -50,7 +50,25 @@ function init(){if(!ready){if(!isOverlay)msg("Firebase belum disetel. Ikuti TUTO
 $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){msg("Login gagal: "+e.message)}};
 auth.o(nAuthStateChanged(u=>{$("loginPanel").classList.toggle("hidden",!!u);$("adminControls").classList.toggle("hidden",!u);if(u)listen();else{db.ref("queue").off();db.ref("liveState").off();queueData={};liveState={startAt:null,endAt:null}}});
 $("saveBtn").onclick=save;$("cancelEditBtn").onclick=clearForm;$("startBtn").onclick=async()=>{try{await db.ref("liveState").set({startAt:Date.now(),endAt:null})}catch(e){alert(e.message)}};
-$"endBtn").onclick=async()=>{try{await db.ref("liveState").set({startAt:null,endAt:null});liveState={startAt:null,endAt:null};paintTimer();let u={};Object.keys(queueData).forEach(k=>u["queue/"+k+"/isLive"]=false);if(Object.keys(u).length)await db.ref().update(u)}catch(e){alert(e.message)}};
+$("endBtn").onclick=async()=>{
+  try{
+    await db.ref("liveState").remove();
+
+    liveState={startAt:null,endAt:null};
+    paintTimer();
+
+    let u={};
+    Object.keys(queueData).forEach(k=>{
+      u["queue/"+k+"/isLive"]=false;
+    });
+
+    if(Object.keys(u).length){
+      await db.ref().update(u);
+    }
+  }catch(e){
+    alert("Gagal reset timer: "+e.message);
+  }
+};
 $("logoutBtn").onclick=()=>auth.signOut()}
 init();
 </script></body></html>
