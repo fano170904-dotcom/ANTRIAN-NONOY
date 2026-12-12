@@ -24,7 +24,8 @@ const firebaseConfig = {
   storageBucket: "antrian-nonoy-terbaru.firebasestorage.app",
   messagingSenderId: "739994358918",
   appId: "1:739994358918:web:cba47eea896a255f282d07",
-  measurementId: "G-SMLL4MLVR6" };
+  measurementId: "G-SMLL4MLVR6"
+};
   const isOverlay=new URLSearchParams(location.search).get("overlay")==="1";
 document.getElementById("overlay").classList.toggle("hidden",!isOverlay);document.getElementById("admin").classList.toggle("hidden",isOverlay);
 const ready=firebaseConfig.apiKey!=="ISI_API_KEY"&&firebaseConfig.databaseURL!=="ISI_DATABASE_URL";
