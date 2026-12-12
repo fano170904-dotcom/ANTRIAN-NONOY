@@ -48,9 +48,9 @@ async function del(k){if(!confirm("Hapus antrean ini?"))return;try{await db.ref(
 async function listen(){db.ref("queue").on("value",s=>{queueData=s.val()||{};renderOverlay();if(auth.currentUser)renderAdmin();if($("order")&&!$("editKey").value)$("order").value=Object.keys(queueData).length+1});db.ref("liveState").on("value",s=>{liveState=s.val()||{startAt:null,endAt:null};paintTimer()});if(!timerLoop)timerLoop=setInterval(paintTimer,1000)}
 function init(){if(!ready){if(!isOverlay)msg("Firebase belum disetel. Ikuti TUTORIAL.md dan isi firebaseConfig.");else $("queue").innerHTML='<div class="empty">Firebase belum dikonfigurasi.</div>';return}firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();if(isOverlay){listen();return}
 $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){msg("Login gagal: "+e.message)}};
-auth.onAuthStateChanged(u=>{$("loginPanel").classList.toggle("hidden",!!u);$("adminControls").classList.toggle("hidden",!u);if(u)listen();else{db.ref("queue").off();db.ref("liveState").off();queueData={};liveState={startAt:null,endAt:null}}});
+auth.o(nAuthStateChanged(u=>{$("loginPanel").classList.toggle("hidden",!!u);$("adminControls").classList.toggle("hidden",!u);if(u)listen();else{db.ref("queue").off();db.ref("liveState").off();queueData={};liveState={startAt:null,endAt:null}}});
 $("saveBtn").onclick=save;$("cancelEditBtn").onclick=clearForm;$("startBtn").onclick=async()=>{try{await db.ref("liveState").set({startAt:Date.now(),endAt:null})}catch(e){alert(e.message)}};
-$("endBtn").onclick=async()=>{try{await db.ref("liveState").set({startAt:null,endAt:null});liveState={startAt:null,endAt:null};paintTimer();let u={};Object.keys(queueData).forEach(k=>u["queue/"+k+"/isLive"]=false);if(Object.keys(u).length)await db.ref().update(u)}catch(e){alert(e.message)}};
+$"endBtn").onclick=async()=>{try{await db.ref("liveState").set({startAt:null,endAt:null});liveState={startAt:null,endAt:null};paintTimer();let u={};Object.keys(queueData).forEach(k=>u["queue/"+k+"/isLive"]=false);if(Object.keys(u).length)await db.ref().update(u)}catch(e){alert(e.message)}};
 $("logoutBtn").onclick=()=>auth.signOut()}
 init();
 </script></body></html>
